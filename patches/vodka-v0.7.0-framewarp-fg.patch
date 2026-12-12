@@ -1,7 +1,7 @@
 From 80a922990e999f0f867538eca783f94de2699f05 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 01:21:09 -0500
-Subject: [PATCH 1/3] framewarp: give DLSS-G a distortion field when Frame Warp
+Subject: [PATCH 1/4] framewarp: give DLSS-G a distortion field when Frame Warp
  runs with frame generation
 
 With LARP_FRAME_WARP_WITH_FG=1 the HUD-less picture and the back buffer are
@@ -566,7 +566,7 @@ index 7db75b6..3b6dd03 100644
 From 1d559c9ac005572e34411625779e058196c6258b Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 02:03:18 -0500
-Subject: [PATCH 2/3] framewarp: give the warp a mirrored margin so the edges
+Subject: [PATCH 2/4] framewarp: give the warp a mirrored margin so the edges
  are not streaks
 
 A warp moves the picture, and along the edges it moves away from
@@ -977,7 +977,7 @@ index 1f9822e..3b57f8a 100644
 From e631632ce62ba8c43079face263c7c038441a237 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 17:04:45 -0500
-Subject: [PATCH 3/3] framewarp: LARP_FRAME_WARP_ORBIT, how much of the orbit
+Subject: [PATCH 3/4] framewarp: LARP_FRAME_WARP_ORBIT, how much of the orbit
  the warp follows
 
 At 1 (the default, as before) the warp moves the eye around the inferred
@@ -1035,6 +1035,74 @@ index 3b57f8a..5f15657 100644
  
      eng.frame_counter = eng.frame_counter.wrapping_add(1);
      if eng.timer.is_none() {
+-- 
+2.55.0.windows.3
+
+
+From 27b6d77a032bf86570032ca2ed6c3ab20fdeed72 Mon Sep 17 00:00:00 2001
+From: tomk134 <350104544+tomk134@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 17:40:43 -0500
+Subject: [PATCH 4/4] framewarp: LARP_FRAME_WARP_PITCH, how much of the stick's
+ foretold up and down turn the warp makes
+
+A stick pushed sideways is rarely level, and a third-person camera that levels
+itself does not follow what is left of it. The warp then pushed the picture up
+or down by a turn the title never made, which left a band at the top or the
+bottom of the screen with no picture (in a recording: the top 20 to 25 pixels
+in about 16% of the frames, with the scene not tilting). At 0 only the turn of
+a newer view of the title's own is made up and down. The mouse is not scaled.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KuBpsQCAneYrM9EBbbNNTc
+---
+ crates/larp-gpu/src/framewarp.rs | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/crates/larp-gpu/src/framewarp.rs b/crates/larp-gpu/src/framewarp.rs
+index 5f15657..9562fdc 100644
+--- a/crates/larp-gpu/src/framewarp.rs
++++ b/crates/larp-gpu/src/framewarp.rs
+@@ -69,6 +69,13 @@ static INPUT_DELAY_MS_BITS: AtomicU32 = AtomicU32::new(0.0f32.to_bits());
+ /// nothing is uncovered inside the picture, and the character leans with the turn by at most
+ /// the warp's angle until the next frame of the title's.
+ static ORBIT_BITS: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
++/// How much of the up and down turn foretold from the stick the warp makes
++/// (`LARP_FRAME_WARP_PITCH`, 0 to 1; 1 unless set; the mouse's is made whole). A stick pushed sideways is rarely level, and a
++/// third-person camera that levels itself does not follow what is left of it: the warp then
++/// pushes the picture up or down by a turn the title never makes, and a band at the top or the
++/// bottom of the screen has no picture. The up and down turn of a newer view of the title's own
++/// is not what this scales.
++static PITCH_BITS: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
+ 
+ /// Lock states:
+ /// - `BLOCK_LOCKED`: set by `mouselook` when `LookInputBlock` locks camera look (cutscenes/minigames).
+@@ -127,6 +134,14 @@ pub fn init_from_env() {
+             ORBIT_BITS.store(part.to_bits(), Ordering::Relaxed);
+             tracing::info!(part, "frame warp: the part of the orbit the warp follows (LARP_FRAME_WARP_ORBIT)");
+         }
++        if let Ok(v) = std::env::var("LARP_FRAME_WARP_PITCH")
++            && let Ok(part) = v.trim().parse::<f32>()
++            && part.is_finite()
++        {
++            let part = part.clamp(0.0, 1.0);
++            PITCH_BITS.store(part.to_bits(), Ordering::Relaxed);
++            tracing::info!(part, "frame warp: the part of the stick's foretold up and down turn the warp makes (LARP_FRAME_WARP_PITCH)");
++        }
+     });
+ }
+ 
+@@ -640,8 +655,10 @@ impl PoseTracker {
+         };
+         let mut raw = [lx, ly];
+         if ts > 0 && now.saturating_sub(ts) < 100_000_000 {
++            let pitch = if use_mouse { 1.0 } else { f32::from_bits(PITCH_BITS.load(Ordering::Relaxed)) as f64 };
++            let part = [1.0, pitch];
+             for i in 0..2 {
+-                raw[i] += axes[i].weighted_scale() * units[i];
++                raw[i] += axes[i].weighted_scale() * units[i] * part[i];
+             }
+         }
+         // Reduce the spatial budget at longer native frame intervals. Smooth
 -- 
 2.55.0.windows.3
 

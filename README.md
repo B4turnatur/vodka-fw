@@ -43,7 +43,7 @@ settings, a copy is kept beside them before these nine values are set.
 
 ## What the patch changes
 
-Three changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.patch` (applies to tag `v0.7.0`):
+Four changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.patch` (applies to tag `v0.7.0`):
 
 - **Distortion field for DLSS-G.** With Frame Warp and frame generation both on, VODKA warps the picture but
   hands DLSS-G the depth, motion vectors and camera of the unwarped frame. The patch tags Streamline's
@@ -59,6 +59,13 @@ Three changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pa
   `LARP_FRAME_WARP_ORBIT=0` (what `play.cmd` sets) the warp only turns the picture, so no pixel depends on its
   depth and nothing is uncovered inside the picture. The character then leans with a turn by at most the
   warp's angle. `play.cmd -Orbit 1` gives VODKA's own behaviour, values between blend the two.
+- **No foretold up/down turn from the stick.** A stick pushed sideways is rarely level, and a third-person
+  camera that levels itself does not follow what is left of it. The warp then pushed the whole picture up or
+  down by a turn the game never made, which left a band at the top or the bottom of the screen with no
+  picture (in a recording: the top 20 to 25 pixels in about 16% of the frames while the scene was not
+  tilting). With `LARP_FRAME_WARP_PITCH=0` (what `play.cmd` sets) the warp makes no up/down turn foretold
+  from the stick; left/right is warped as before and the mouse is not affected. `play.cmd -Pitch 1` gives
+  VODKA's own behaviour.
 
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.

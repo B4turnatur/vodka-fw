@@ -20,14 +20,14 @@
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    $base = 'https://github.com/tomk134/vodka-fw/releases/download/v0.7.0-fw3'
+    $base = 'https://github.com/tomk134/vodka-fw/releases/download/v0.7.0-fw4'
     if ($env:VODKA_FW_BASE) { $base = $env:VODKA_FW_BASE.TrimEnd('/') }
     $vodkaZip = @{
         Url    = 'https://github.com/skuza-oss/vodka/releases/download/v0.7.0/vodka-win64.zip'
         Sha256 = '5b13c9a6b0df6579185e0d856c015afacced2a65d93d4817838ba18f98880a19'
     }
     $files = @{
-        'vodka-fw.exe' = 'a616dd8feb87a639d5f1cc9426ea60daec5f025ce188e877ef02ba0bdf3216b9'
+        'vodka-fw.exe' = '0fb0207ad223ca45f8b8226c608754783ac2be16c023f09de5563d5fb2baf4c6'
         'settings.ini' = '3675a1a8dd877ad263ceae9b2409b637445bcc116367cb1c5211d2e38c6fa2b0'
     }
     $gameExe = 'game_scarlett_master.exe'
@@ -229,10 +229,12 @@
 #   -NoWarp   no Frame Warp while frame generation runs
 #   -Orbit 1  the warp moves the eye around the character as it turns (VODKA's own way; 0 to 1).
 #             0, the default here, only turns the picture: nothing is uncovered beside the character.
+#   -Pitch 1  the warp also makes the up/down turn it foretells from the stick (VODKA's own way; 0 to 1).
+#             0, the default here: the picture is not pushed up or down by a turn the camera never makes.
 #   -Intro    do not skip the intro
 #   -Resolution 2560x1440   (3840x2160, 2560x1440, 1920x1080, 1664x936, 1280x720)
 param([switch]$Intro, [string]$Resolution = '__RESOLUTION__', [switch]$Stock, [switch]$NoWarp,
-    [string]$Orbit = '0')
+    [string]$Orbit = '0', [string]$Pitch = '0')
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 
@@ -258,6 +260,7 @@ __KEPT_MIPS__
 $env:LARP_FRAME_WARP_WITH_FG = '1'
 if ($NoWarp) { $env:LARP_FRAME_WARP_WITH_FG = '0' }
 $env:LARP_FRAME_WARP_ORBIT = $Orbit
+$env:LARP_FRAME_WARP_PITCH = $Pitch
 # Add-ons you own, by store id, if the game does not see them:  $env:LARP_OWNED = 'ID1,ID2'
 $exeName = 'vodka-fw.exe'
 if ($Stock) { $exeName = 'vodka.exe' }
