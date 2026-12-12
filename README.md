@@ -1,6 +1,6 @@
 # vodka-fw
 
-[VODKA](https://github.com/skuza-oss/vodka) v0.6.1 with a patch for running NVIDIA Reflex 2 Frame Warp together
+[VODKA](https://github.com/skuza-oss/vodka) v0.7.0 with a patch for running NVIDIA Reflex 2 Frame Warp together
 with DLSS frame generation, plus a one-command setup.
 
 **Experimental.** NVIDIA does not support Frame Warp and frame generation together. This is a local build, not
@@ -16,7 +16,7 @@ irm https://raw.githubusercontent.com/tomk134/vodka-fw/main/install.ps1 | iex
 
 It asks for your game folder (the one with `game_scarlett_master.exe`) and then:
 
-1. downloads VODKA v0.6.1 from `skuza-oss/vodka` and checks its SHA-256
+1. downloads VODKA v0.7.0 from `skuza-oss/vodka` and checks its SHA-256
 2. runs VODKA's own `scripts\get-runtimes.ps1`, which fetches D3D12, DLSS, Ray Reconstruction, Streamline, FSR
    and SDL3 from their publishers and checks each
 3. downloads the patched `vodka-fw.exe` and the settings from this repo's release and checks their SHA-256
@@ -27,7 +27,7 @@ It installs into `%USERPROFILE%\Vodka-FW` (set `VODKA_FW_DIR` first to change th
 No game files and no NVIDIA files are in this repo.
 
 Start the game with `play.cmd`. `play.cmd -NoWarp` leaves Frame Warp out while frame generation runs;
-`play.cmd -Stock` runs the unpatched VODKA v0.6.1.
+`play.cmd -Stock` runs the unpatched VODKA v0.7.0; `play.cmd -Orbit 1` is described below.
 
 ### The Frame Warp DLL
 
@@ -43,7 +43,7 @@ settings, a copy is kept beside them before these nine values are set.
 
 ## What the patch changes
 
-Two changes to `crates/larp-gpu`, both in `patches/vodka-v0.6.1-framewarp-fg.patch` (applies to tag `v0.6.1`):
+Three changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.patch` (applies to tag `v0.7.0`):
 
 - **Distortion field for DLSS-G.** With Frame Warp and frame generation both on, VODKA warps the picture but
   hands DLSS-G the depth, motion vectors and camera of the unwarped frame. The patch tags Streamline's
@@ -53,8 +53,14 @@ Two changes to `crates/larp-gpu`, both in `patches/vodka-v0.6.1-framewarp-fg.pat
   line, a strip of streaks a few pixels wide that frame generation then smears. The patch gives the warp a
   picture and depth with a mirrored margin (96 pixels a side) and keeps the middle of the result.
   `LARP_FRAME_WARP_EDGE_PAD=0` turns it off.
+- **Turn-only warp in third person.** VODKA moves the eye around the character while the warp turns. That
+  uncovers a strip beside the character and every other near thing, and NVIDIA's runtime does not fill what it
+  uncovers: it leaves the old pixels there behind a dotted fade, which frame generation then smears. With
+  `LARP_FRAME_WARP_ORBIT=0` (what `play.cmd` sets) the warp only turns the picture, so no pixel depends on its
+  depth and nothing is uncovered inside the picture. The character then leans with a turn by at most the
+  warp's angle. `play.cmd -Orbit 1` gives VODKA's own behaviour, values between blend the two.
 
-Build it yourself: check out VODKA `v0.6.1`, `git am` the patch, then build as VODKA's
+Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.
 
 ## Licence

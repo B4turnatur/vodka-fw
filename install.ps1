@@ -1,10 +1,10 @@
-# VODKA v0.6.1 with the Frame Warp + frame generation patch: one-command setup.
+# VODKA v0.7.0 with the Frame Warp + frame generation patch: one-command setup.
 #
 #   irm https://raw.githubusercontent.com/tomk134/vodka-fw/main/install.ps1 | iex
 #
 # What it does, in order:
 #   1. asks for the folder of your own game dump (the one with game_scarlett_master.exe)
-#   2. downloads VODKA v0.6.1 from skuza-oss/vodka and checks its SHA-256
+#   2. downloads VODKA v0.7.0 from skuza-oss/vodka and checks its SHA-256
 #   3. runs VODKA's own scripts\get-runtimes.ps1 (D3D12, DLSS, Ray Reconstruction, Streamline, FSR, SDL3
 #      from their publishers, each checked by that script)
 #   4. downloads the patched build (vodka-fw.exe) and the settings, and checks their SHA-256
@@ -20,14 +20,14 @@
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    $base = 'https://github.com/tomk134/vodka-fw/releases/download/v0.6.1-fw2'
+    $base = 'https://github.com/tomk134/vodka-fw/releases/download/v0.7.0-fw3'
     if ($env:VODKA_FW_BASE) { $base = $env:VODKA_FW_BASE.TrimEnd('/') }
     $vodkaZip = @{
-        Url    = 'https://github.com/skuza-oss/vodka/releases/download/v0.6.1/vodka-win64.zip'
-        Sha256 = 'c8ad9fe90938b6ad6d34b4731242c82a784f9336a2f5aef1c100bb2020b69ec4'
+        Url    = 'https://github.com/skuza-oss/vodka/releases/download/v0.7.0/vodka-win64.zip'
+        Sha256 = '5b13c9a6b0df6579185e0d856c015afacced2a65d93d4817838ba18f98880a19'
     }
     $files = @{
-        'vodka-fw.exe' = '17a315c817b2821aaf1d2c3155704fbec2bebae71863ab6c9c52a55babb3225c'
+        'vodka-fw.exe' = 'a616dd8feb87a639d5f1cc9426ea60daec5f025ce188e877ef02ba0bdf3216b9'
         'settings.ini' = '3675a1a8dd877ad263ceae9b2409b637445bcc116367cb1c5211d2e38c6fa2b0'
     }
     $gameExe = 'game_scarlett_master.exe'
@@ -54,7 +54,7 @@
     if (-not [Environment]::Is64BitOperatingSystem) { throw 'VODKA needs 64-bit Windows.' }
 
     # --- the game ---------------------------------------------------------------------------------
-    Say 'VODKA v0.6.1 + Frame Warp / frame generation patch'
+    Say 'VODKA v0.7.0 + Frame Warp / frame generation patch'
     $gameDir = Resolve-GameDir $env:VODKA_FW_GAME
     if ($env:VODKA_FW_GAME -and -not $gameDir) { throw "VODKA_FW_GAME: no $gameExe in $($env:VODKA_FW_GAME)" }
     while (-not $gameDir) {
@@ -90,11 +90,11 @@
         Write-Host '  start, but change Upscaler in the F10 menu and expect Frame Warp to do nothing.' -ForegroundColor Yellow
     }
 
-    # --- VODKA v0.6.1 -----------------------------------------------------------------------------
+    # --- VODKA v0.7.0 -----------------------------------------------------------------------------
     $temp = Join-Path ([IO.Path]::GetTempPath()) ("vodka-fw-" + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $temp | Out-Null
     try {
-        Say 'Downloading VODKA v0.6.1 (skuza-oss/vodka)...'
+        Say 'Downloading VODKA v0.7.0 (skuza-oss/vodka)...'
         $zip = Join-Path $temp 'vodka-win64.zip'
         Get-Checked $vodkaZip.Url $zip $vodkaZip.Sha256
         $stage = Join-Path $temp 'vodka'
@@ -224,12 +224,15 @@
         $keptMips = ''
         if ($vramMb -ge 15000) { $keptMips = "`$env:LARP_KEPT_MIPS_MB = '2048'" }
         $launcher = @'
-# Starts the game on VODKA v0.6.1's patched build (vodka-fw.exe). Written by install.ps1.
+# Starts the game on VODKA v0.7.0's patched build (vodka-fw.exe). Written by install.ps1.
 #   -Stock    run the unpatched vodka.exe instead
 #   -NoWarp   no Frame Warp while frame generation runs
+#   -Orbit 1  the warp moves the eye around the character as it turns (VODKA's own way; 0 to 1).
+#             0, the default here, only turns the picture: nothing is uncovered beside the character.
 #   -Intro    do not skip the intro
 #   -Resolution 2560x1440   (3840x2160, 2560x1440, 1920x1080, 1664x936, 1280x720)
-param([switch]$Intro, [string]$Resolution = '__RESOLUTION__', [switch]$Stock, [switch]$NoWarp)
+param([switch]$Intro, [string]$Resolution = '__RESOLUTION__', [switch]$Stock, [switch]$NoWarp,
+    [string]$Orbit = '0')
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 
@@ -254,6 +257,7 @@ __KEPT_MIPS__
 # Reflex 2 Frame Warp together with frame generation (VODKA leaves the warp out otherwise).
 $env:LARP_FRAME_WARP_WITH_FG = '1'
 if ($NoWarp) { $env:LARP_FRAME_WARP_WITH_FG = '0' }
+$env:LARP_FRAME_WARP_ORBIT = $Orbit
 # Add-ons you own, by store id, if the game does not see them:  $env:LARP_OWNED = 'ID1,ID2'
 $exeName = 'vodka-fw.exe'
 if ($Stock) { $exeName = 'vodka.exe' }
@@ -288,5 +292,5 @@ exit $p.ExitCode
     Note "Start the game:  $dir\play.cmd"
     Note 'In game: F10 is the settings menu, F9 the overlay. Logs: %APPDATA%\Vodka\logs\play.log'
     Note 'Frame Warp with frame generation is experimental (NVIDIA does not support the two together).'
-    Note 'play.cmd -NoWarp starts without it; play.cmd -Stock runs unpatched VODKA v0.6.1.'
+    Note 'play.cmd -NoWarp starts without it; play.cmd -Stock runs unpatched VODKA v0.7.0.'
 }
