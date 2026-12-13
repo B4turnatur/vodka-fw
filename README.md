@@ -74,13 +74,17 @@ Five changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pat
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.
 
-## Experimental: build 10, steady slow pans, VODKA and Whiskey
+## Build 10: steady slow pans, VODKA and Whiskey
 
-A pre-release, [`v0.7.0-fw10-experimental`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw10-experimental):
+The current release, [`v0.7.0-fw10`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw10):
 `vodka-fw.exe` for VODKA v0.7.0 and `whiskey-fw.exe` for [Whiskey](https://github.com/nerofrizzy/Whiskey)
 v0.1.1, built from the same changes. `install.ps1` here still installs build 5; the setup in
 [vodka-reflex2-framewarp-public](https://github.com/tomk134/vodka-reflex2-framewarp-public) installs build 10
-with `-Experimental` (VODKA) or `-Target whiskey`, or put the exe over yours by hand (keep a copy).
+for either one, or put the exe over yours by hand (keep a copy).
+
+**Reflex 2 Frame Warp is off in build 10 until you turn it on:** in the game press F10, and on the Picture page
+set *Reflex 2 Frame Warp (Experimental)* to on (or `frame_warp = on` under `[picture]` in `settings.ini`).
+That setup no longer turns it on for you unless you ask it to.
 
 What changed from build 6, in `crates/larp-gpu/src/framewarp.rs`:
 
@@ -121,7 +125,7 @@ lead's change from one frame to the next, as a share of the camera's own step:
 | Mouse, 300 degrees a second | 0.0% | 0.0% |
 | Stick, 3 / 12 / 60 degrees a second | off / 0.2% / 0.1% (with a perfect calibration, which play did not give it) | 2.5% / 1.1% / 0.2% |
 
-**Not tested:** how it feels in play (it was built and started, not played), any other PC or card, Linux.
+**Not tested:** any other PC or card, Linux, long play (it had one short controller session on one PC).
 
 Source: `patches/vodka-v0.7.0-framewarp-steady-experimental.patch` (seven commits, for VODKA tag `v0.7.0`) and
 `patches/whiskey-v0.1.1-framewarp-steady-experimental.patch` (two commits, for Whiskey's v0.1.1
