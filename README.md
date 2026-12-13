@@ -74,6 +74,52 @@ Five changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pat
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.
 
+## Experimental: build 9, steady slow pans, VODKA and Whiskey
+
+A pre-release, [`v0.7.0-fw9-experimental`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw9-experimental):
+`vodka-fw.exe` for VODKA v0.7.0 and `whiskey-fw.exe` for [Whiskey](https://github.com/nerofrizzy/Whiskey)
+v0.1.1, built from the same changes. `install.ps1` here still installs build 5; the setup in
+[vodka-reflex2-framewarp-public](https://github.com/tomk134/vodka-reflex2-framewarp-public) installs build 9
+with `-Experimental` (VODKA) or `-Target whiskey`, or put the exe over yours by hand (keep a copy).
+
+What changed from build 6, in `crates/larp-gpu/src/framewarp.rs`:
+
+- **The stick is foretold from the title's own camera.** Each frame the camera's turn a second is measured
+  (`cam_rate`: the observed turn over a smoothed frame time, followed with a time constant of 0.27 s under
+  4 degrees a second down to 0.037 s from 40), and the turn foretold is that rate times how the stick is held
+  now against its mean over the last frame, per axis (0 if let go or reversed, at most 1.25). The stick's two
+  calibrators are gone: on a 12,800-frame log of build 6 they had no scale for 84 to 90% of slow and medium
+  pan frames, because the title eases its stick camera and no fixed scale follows it.
+- **The mouse's rate** (`mouse_rate`) is read over as many reports as make sixteen counts, back to 150 ms, and
+  ends when nothing has come for three report intervals (12 ms at least). At the warp, more than eight counts
+  since the frame are the turn itself; fewer blend into that rate over the even time, so a slow pan no longer
+  steps by a count more or less each frame.
+- **The even time** (the smoothed time from a frame's input to its warp) scales what is foretold with draw
+  ahead and without; before it was only used with draw ahead.
+- **A slow fade**: a foretold turn under 4 degrees a second fades out, to nothing under 1.
+- **A calibrator's weight is eased** (the mouse's), so trust won and lost a frame at a time does not shake the lead.
+- **Settings**: `frame_warp` is listed in F10 (it was settings.ini only), with `frame_warp_ahead` (off, 0.4,
+  0.7, 1.0, 1.5, 2.0; `LARP_FRAME_WARP_AHEAD` wins) and the new `frame_warp_reach` (1.0 to 4.0 degrees, 1.9
+  unless set; `LARP_FRAME_WARP_MAX_DEG` wins). Frame generation's choices go to 6x.
+
+Simulated at 29 frames a second with frame times of 34 +- 3 ms and the warp 13 +- 4 ms after the input, the
+lead's change from one frame to the next, as a share of the camera's own step:
+
+| | build 6 | build 9 |
+|---|---|---|
+| Mouse, 0.8 degrees a second | 82% | 0% (faded out) |
+| Mouse, 5 degrees a second | 10.2% | 0.6% |
+| Mouse, 15 degrees a second | 4.3% | 0.6% |
+| Mouse, 300 degrees a second | 0.0% | 0.0% |
+| Stick, 3 / 12 / 60 degrees a second | off / 0.2% / 0.1% (with a perfect calibration, which play did not give it) | 2.5% / 1.1% / 0.2% |
+
+**Not tested:** how it feels in play (it was built and started, not played), any other PC or card, Linux.
+
+Source: `patches/vodka-v0.7.0-framewarp-steady-experimental.patch` (seven commits, for VODKA tag `v0.7.0`) and
+`patches/whiskey-v0.1.1-framewarp-steady-experimental.patch` (two commits, for Whiskey's v0.1.1
+`whiskey-source.zip`); the release also carries the whole patched Whiskey source as
+`whiskey-0.1.1-fw9-source.zip`. The launcher sources in the VODKA patch list the new settings; no launcher was built.
+
 ## Experimental: draw ahead (build 6)
 
 A pre-release, [`v0.7.0-fw6-experimental`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw6-experimental):
