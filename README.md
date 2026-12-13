@@ -74,12 +74,12 @@ Five changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pat
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.
 
-## Experimental: build 9, steady slow pans, VODKA and Whiskey
+## Experimental: build 10, steady slow pans, VODKA and Whiskey
 
-A pre-release, [`v0.7.0-fw9-experimental`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw9-experimental):
+A pre-release, [`v0.7.0-fw10-experimental`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw10-experimental):
 `vodka-fw.exe` for VODKA v0.7.0 and `whiskey-fw.exe` for [Whiskey](https://github.com/nerofrizzy/Whiskey)
 v0.1.1, built from the same changes. `install.ps1` here still installs build 5; the setup in
-[vodka-reflex2-framewarp-public](https://github.com/tomk134/vodka-reflex2-framewarp-public) installs build 9
+[vodka-reflex2-framewarp-public](https://github.com/tomk134/vodka-reflex2-framewarp-public) installs build 10
 with `-Experimental` (VODKA) or `-Target whiskey`, or put the exe over yours by hand (keep a copy).
 
 What changed from build 6, in `crates/larp-gpu/src/framewarp.rs`:
@@ -96,6 +96,14 @@ What changed from build 6, in `crates/larp-gpu/src/framewarp.rs`:
   steps by a count more or less each frame.
 - **The even time** (the smoothed time from a frame's input to its warp) scales what is foretold with draw
   ahead and without; before it was only used with draw ahead.
+- **Stops**: `take_back`, the most of a lead that is given up in a frame, is the camera's whole own step (it
+  was 35% of the lead), and input that has stopped or reversed asks for all of it at once. The title's camera
+  stops within a frame or two of the stick being let go, so a lead given up slowly was still there with the
+  camera at rest and the picture slid back (simulated at 40 degrees a second: 0.17 to 0.25 degrees over 8 to
+  10 frames; now none). In play it is shorter but not gone: where the title stops its camera dead within one
+  frame, a lead of up to 1 degree still drains at 35% a frame over about seven frames with the camera at rest
+  (42 such stops in a 110-second controller session). A lead under 0.001 degrees is none, so it cannot hold
+  back a turn the other way.
 - **A slow fade**: a foretold turn under 4 degrees a second fades out, to nothing under 1.
 - **A calibrator's weight is eased** (the mouse's), so trust won and lost a frame at a time does not shake the lead.
 - **Settings**: `frame_warp` is listed in F10 (it was settings.ini only), with `frame_warp_ahead` (off, 0.4,
@@ -105,7 +113,7 @@ What changed from build 6, in `crates/larp-gpu/src/framewarp.rs`:
 Simulated at 29 frames a second with frame times of 34 +- 3 ms and the warp 13 +- 4 ms after the input, the
 lead's change from one frame to the next, as a share of the camera's own step:
 
-| | build 6 | build 9 |
+| | build 6 | build 10 |
 |---|---|---|
 | Mouse, 0.8 degrees a second | 82% | 0% (faded out) |
 | Mouse, 5 degrees a second | 10.2% | 0.6% |
@@ -118,7 +126,7 @@ lead's change from one frame to the next, as a share of the camera's own step:
 Source: `patches/vodka-v0.7.0-framewarp-steady-experimental.patch` (seven commits, for VODKA tag `v0.7.0`) and
 `patches/whiskey-v0.1.1-framewarp-steady-experimental.patch` (two commits, for Whiskey's v0.1.1
 `whiskey-source.zip`); the release also carries the whole patched Whiskey source as
-`whiskey-0.1.1-fw9-source.zip`. The launcher sources in the VODKA patch list the new settings; no launcher was built.
+`whiskey-0.1.1-fw10-source.zip`. The launcher sources in the VODKA patch list the new settings; no launcher was built.
 
 ## Experimental: draw ahead (build 6)
 

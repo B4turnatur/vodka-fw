@@ -1,7 +1,7 @@
 From 80a922990e999f0f867538eca783f94de2699f05 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 01:21:09 -0500
-Subject: [PATCH 1/7] framewarp: give DLSS-G a distortion field when Frame Warp
+Subject: [PATCH 1/8] framewarp: give DLSS-G a distortion field when Frame Warp
  runs with frame generation
 
 With LARP_FRAME_WARP_WITH_FG=1 the HUD-less picture and the back buffer are
@@ -566,7 +566,7 @@ index 7db75b6..3b6dd03 100644
 From 1d559c9ac005572e34411625779e058196c6258b Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 02:03:18 -0500
-Subject: [PATCH 2/7] framewarp: give the warp a mirrored margin so the edges
+Subject: [PATCH 2/8] framewarp: give the warp a mirrored margin so the edges
  are not streaks
 
 A warp moves the picture, and along the edges it moves away from
@@ -977,7 +977,7 @@ index 1f9822e..3b57f8a 100644
 From e631632ce62ba8c43079face263c7c038441a237 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 17:04:45 -0500
-Subject: [PATCH 3/7] framewarp: LARP_FRAME_WARP_ORBIT, how much of the orbit
+Subject: [PATCH 3/8] framewarp: LARP_FRAME_WARP_ORBIT, how much of the orbit
  the warp follows
 
 At 1 (the default, as before) the warp moves the eye around the inferred
@@ -1042,7 +1042,7 @@ index 3b57f8a..5f15657 100644
 From 27b6d77a032bf86570032ca2ed6c3ab20fdeed72 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 17:40:43 -0500
-Subject: [PATCH 4/7] framewarp: LARP_FRAME_WARP_PITCH, how much of the stick's
+Subject: [PATCH 4/8] framewarp: LARP_FRAME_WARP_PITCH, how much of the stick's
  foretold up and down turn the warp makes
 
 A stick pushed sideways is rarely level, and a third-person camera that levels
@@ -1110,7 +1110,7 @@ index 5f15657..9562fdc 100644
 From 622df2a261a95bef61c0131c4f13ded686fad671 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 00:42:53 -0500
-Subject: [PATCH 5/7] framewarp: warp under frame generation, orbit 0 and pitch
+Subject: [PATCH 5/8] framewarp: warp under frame generation, orbit 0 and pitch
  0 are the defaults
 
 A launcher that never receives LARP_FRAME_WARP_WITH_FG left the warp
@@ -1180,7 +1180,7 @@ index 9562fdc..e4f6914 100644
 From 1c6f305c059409369e393a2b2e5f43703a1395fb Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 02:27:23 -0500
-Subject: [PATCH 6/7] framewarp: draw ahead, each frame drawn with the camera
+Subject: [PATCH 6/8] framewarp: draw ahead, each frame drawn with the camera
  turned towards where the input will be at its warp
 
 The title's shared camera (title+0xA02CF40, stored by title+0xF51CB0) is turned
@@ -1816,7 +1816,7 @@ index 551eefa..6ff25ce 100644
 From 0598c9b4f6ee9561c317f3931be1dbd76c7c64d3 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 16:27:00 -0500
-Subject: [PATCH 7/7] framewarp: steady slow pans, the stick foretold from the
+Subject: [PATCH 7/8] framewarp: steady slow pans, the stick foretold from the
  camera's own turn, settings in F10, 6x frame generation
 
 The stick's turn is foretold from the title's own camera rate (smoothed the more the slower it
@@ -2388,6 +2388,79 @@ index 059a10e..1c7f739 100644
      return { disabled: true, offHint: t('DLSS needs an RTX card. FSR works on most GPUs.') }
    }
    if (key === 'upscaler_mode' || key === 'upscaler_sharpening') {
+-- 
+2.55.0.windows.3
+
+
+From 4b12c98ac5a3c79aee18b3e150485aa9ee9cca44 Mon Sep 17 00:00:00 2001
+From: tomk134 <350104544+tomk134@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 16:51:28 -0500
+Subject: [PATCH 8/8] framewarp: a lead is taken back within the camera's last
+ moving frames, not over the next ten
+
+The title's camera stops within a frame or two of the stick being let go. A lead given up at 35%
+a frame was still there with the camera at rest, and the picture slid back after every stop.
+take_back is now the camera's whole own step, input that has stopped or reversed asks for the
+whole lead at once, and a lead too small to see is none.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KuBpsQCAneYrM9EBbbNNTc
+---
+ crates/larp-gpu/src/framewarp.rs | 28 ++++++++++++++++------------
+ 1 file changed, 16 insertions(+), 12 deletions(-)
+
+diff --git a/crates/larp-gpu/src/framewarp.rs b/crates/larp-gpu/src/framewarp.rs
+index cf4182c..ddf46d0 100644
+--- a/crates/larp-gpu/src/framewarp.rs
++++ b/crates/larp-gpu/src/framewarp.rs
+@@ -994,13 +994,20 @@ impl PoseTracker {
+                 let old = self.lead[i];
+                 // A lead the other way is first taken back, then grown from nothing.
+                 let want = if old * (ahead[i] + goal[i]) < 0.0 { 0.0 } else { ahead[i] + goal[i] };
+-                let quick = want == 0.0 || want.abs() < 0.5 * old.abs();
+-                let mut step = (want - old) * if quick { alpha.max(0.88) } else { gentle };
++                let quick = want.abs() < 0.5 * old.abs();
++                // Input that has stopped or turned round takes the whole lead back at once, as far
++                // as the camera's own step hides it.
++                let mut step = (want - old) * if want == 0.0 { 1.0 } else if quick { alpha.max(0.88) } else { gentle };
+                 if step * old < 0.0 {
+                     let most = take_back(old, observed[i]);
+                     step = step.clamp(-most, most);
+                 }
+                 let mut lead = old + step;
++                // A lead too small to see is none: left to halve for ever it would hold back the
++                // lead of a turn the other way.
++                if lead.abs() < 2e-5 {
++                    lead = 0.0;
++                }
+                 // While the lead grows the warp does not turn the frame back: the lead is at
+                 // least what the frame was drawn ahead by, up to what is wanted.
+                 if want.abs() > old.abs() && want * old >= 0.0 {
+@@ -1152,17 +1159,14 @@ pub fn draw_ahead(camera: &mut [[f32; 4]; 4], origin: [f64; 3]) {
+ }
+ 
+ /// The most of a lead `old` (radians) that is taken back in a frame in which the title's own
+-/// camera turned by `moved`: a part of the camera's own step, so that the picture's speed
+-/// changes little from one frame to the next and it does not step backwards while the camera
+-/// still moves; a slow creep when the camera is at rest.
++/// camera turned by `moved`: the camera's whole own step. The title's camera stops within a frame
++/// or two of the stick being let go, so a lead taken back slowly is still there when the camera
++/// is at rest, and the picture is then seen to slide back; taken back within the camera's last
++/// moving frames it only shortens their step, and the picture never steps backwards. What is
++/// still left with the camera at rest settles in about three frames.
+ fn take_back(old: f64, moved: f64) -> f64 {
+-    let creep = (0.15 * old.abs()).max(0.0005);
+-    let with = moved.abs();
+-    if moved * old < 0.0 {
+-        // The camera already turns the other way.
+-        return (0.5 * with).max(creep);
+-    }
+-    (0.1 * with).max((0.35 * old.abs()).min(with)).max(creep)
++    let settle = (0.35 * old.abs()).max(0.0008);
++    moved.abs().max(settle)
+ }
+ 
+ /// The part of a foretold turn that is made, by its speed (radians a second): none under a
 -- 
 2.55.0.windows.3
 
