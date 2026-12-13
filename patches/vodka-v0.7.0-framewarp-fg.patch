@@ -1,7 +1,7 @@
 From 80a922990e999f0f867538eca783f94de2699f05 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 01:21:09 -0500
-Subject: [PATCH 1/4] framewarp: give DLSS-G a distortion field when Frame Warp
+Subject: [PATCH 1/5] framewarp: give DLSS-G a distortion field when Frame Warp
  runs with frame generation
 
 With LARP_FRAME_WARP_WITH_FG=1 the HUD-less picture and the back buffer are
@@ -566,7 +566,7 @@ index 7db75b6..3b6dd03 100644
 From 1d559c9ac005572e34411625779e058196c6258b Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 02:03:18 -0500
-Subject: [PATCH 2/4] framewarp: give the warp a mirrored margin so the edges
+Subject: [PATCH 2/5] framewarp: give the warp a mirrored margin so the edges
  are not streaks
 
 A warp moves the picture, and along the edges it moves away from
@@ -977,7 +977,7 @@ index 1f9822e..3b57f8a 100644
 From e631632ce62ba8c43079face263c7c038441a237 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 17:04:45 -0500
-Subject: [PATCH 3/4] framewarp: LARP_FRAME_WARP_ORBIT, how much of the orbit
+Subject: [PATCH 3/5] framewarp: LARP_FRAME_WARP_ORBIT, how much of the orbit
  the warp follows
 
 At 1 (the default, as before) the warp moves the eye around the inferred
@@ -1042,7 +1042,7 @@ index 3b57f8a..5f15657 100644
 From 27b6d77a032bf86570032ca2ed6c3ab20fdeed72 Mon Sep 17 00:00:00 2001
 From: tomk134 <350104544+tomk134@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 17:40:43 -0500
-Subject: [PATCH 4/4] framewarp: LARP_FRAME_WARP_PITCH, how much of the stick's
+Subject: [PATCH 4/5] framewarp: LARP_FRAME_WARP_PITCH, how much of the stick's
  foretold up and down turn the warp makes
 
 A stick pushed sideways is rarely level, and a third-person camera that levels
@@ -1103,6 +1103,76 @@ index 5f15657..9562fdc 100644
              }
          }
          // Reduce the spatial budget at longer native frame intervals. Smooth
+-- 
+2.55.0.windows.3
+
+
+From 622df2a261a95bef61c0131c4f13ded686fad671 Mon Sep 17 00:00:00 2001
+From: tomk134 <350104544+tomk134@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 00:42:53 -0500
+Subject: [PATCH 5/5] framewarp: warp under frame generation, orbit 0 and pitch
+ 0 are the defaults
+
+A launcher that never receives LARP_FRAME_WARP_WITH_FG left the warp
+unrecorded under frame generation, and F10 at "calibrating camera..." for
+good. The three variables still override.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KuBpsQCAneYrM9EBbbNNTc
+---
+ crates/larp-gpu/src/framewarp.rs | 19 ++++++++++++++-----
+ 1 file changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/crates/larp-gpu/src/framewarp.rs b/crates/larp-gpu/src/framewarp.rs
+index 9562fdc..e4f6914 100644
+--- a/crates/larp-gpu/src/framewarp.rs
++++ b/crates/larp-gpu/src/framewarp.rs
+@@ -58,24 +58,27 @@ static MODE: AtomicU8 = AtomicU8::new(Mode::Off as u8);
+ static ENV_INIT: OnceLock<()> = OnceLock::new();
+ 
+ /// Tunables (initialized once from `LARP_FRAME_WARP_*`, live-updatable).
+-static WITH_FG: AtomicBool = AtomicBool::new(false);
++/// On unless `LARP_FRAME_WARP_WITH_FG` says otherwise: a launcher that never receives the
++/// variable would leave the warp unrecorded under frame generation, and the status at
++/// "calibrating camera..." for good.
++static WITH_FG: AtomicBool = AtomicBool::new(true);
+ /// Default 1.9 deg keeps `nvngx_latewarp.dll` on its clean single-pass gather kernel (<2.0 deg).
+ static MAX_DEG_BITS: AtomicU32 = AtomicU32::new(1.9f32.to_bits());
+ static INPUT_DELAY_MS_BITS: AtomicU32 = AtomicU32::new(0.0f32.to_bits());
+-/// How much of the inferred orbit the warp follows (`LARP_FRAME_WARP_ORBIT`, 0 to 1; 1 unless set).
++/// How much of the inferred orbit the warp follows (`LARP_FRAME_WARP_ORBIT`, 0 to 1; 0 unless set).
+ /// At 1 the eye is moved around the pivot as it turns, which uncovers a strip beside every near
+ /// thing (the character first of all) that the runtime has no picture for: it leaves the old
+ /// pixels there behind a dotted fade. At 0 the warp only turns: no pixel depends on its depth,
+ /// nothing is uncovered inside the picture, and the character leans with the turn by at most
+ /// the warp's angle until the next frame of the title's.
+-static ORBIT_BITS: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
++static ORBIT_BITS: AtomicU32 = AtomicU32::new(0.0f32.to_bits());
+ /// How much of the up and down turn foretold from the stick the warp makes
+-/// (`LARP_FRAME_WARP_PITCH`, 0 to 1; 1 unless set; the mouse's is made whole). A stick pushed sideways is rarely level, and a
++/// (`LARP_FRAME_WARP_PITCH`, 0 to 1; 0 unless set; the mouse's is made whole). A stick pushed sideways is rarely level, and a
+ /// third-person camera that levels itself does not follow what is left of it: the warp then
+ /// pushes the picture up or down by a turn the title never makes, and a band at the top or the
+ /// bottom of the screen has no picture. The up and down turn of a newer view of the title's own
+ /// is not what this scales.
+-static PITCH_BITS: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
++static PITCH_BITS: AtomicU32 = AtomicU32::new(0.0f32.to_bits());
+ 
+ /// Lock states:
+ /// - `BLOCK_LOCKED`: set by `mouselook` when `LookInputBlock` locks camera look (cutscenes/minigames).
+@@ -142,6 +145,12 @@ pub fn init_from_env() {
+             PITCH_BITS.store(part.to_bits(), Ordering::Relaxed);
+             tracing::info!(part, "frame warp: the part of the stick's foretold up and down turn the warp makes (LARP_FRAME_WARP_PITCH)");
+         }
++        tracing::info!(
++            with_fg = WITH_FG.load(Ordering::Relaxed),
++            orbit = f32::from_bits(ORBIT_BITS.load(Ordering::Relaxed)),
++            pitch = f32::from_bits(PITCH_BITS.load(Ordering::Relaxed)),
++            "frame warp: settings in use"
++        );
+     });
+ }
+ 
 -- 
 2.55.0.windows.3
 

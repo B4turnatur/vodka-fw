@@ -43,7 +43,7 @@ settings, a copy is kept beside them before these nine values are set.
 
 ## What the patch changes
 
-Four changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.patch` (applies to tag `v0.7.0`):
+Five changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.patch` (applies to tag `v0.7.0`):
 
 - **Distortion field for DLSS-G.** With Frame Warp and frame generation both on, VODKA warps the picture but
   hands DLSS-G the depth, motion vectors and camera of the unwarped frame. The patch tags Streamline's
@@ -66,6 +66,10 @@ Four changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pat
   tilting). With `LARP_FRAME_WARP_PITCH=0` (what `play.cmd` sets) the warp makes no up/down turn foretold
   from the stick; left/right is warped as before and the mouse is not affected. `play.cmd -Pitch 1` gives
   VODKA's own behaviour.
+- **The fixes are the defaults (build 5).** Warp under frame generation, `LARP_FRAME_WARP_ORBIT=0` and
+  `LARP_FRAME_WARP_PITCH=0` are now what the build does with no variables set; the variables still override.
+  Before, a launcher that never received `LARP_FRAME_WARP_WITH_FG=1` left the warp off under frame generation
+  and F10 at "calibrating camera..." for good.
 
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.

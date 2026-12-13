@@ -20,14 +20,14 @@
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    $base = 'https://github.com/tomk134/vodka-fw/releases/download/v0.7.0-fw4'
+    $base = 'https://github.com/tomk134/vodka-fw/releases/download/v0.7.0-fw5'
     if ($env:VODKA_FW_BASE) { $base = $env:VODKA_FW_BASE.TrimEnd('/') }
     $vodkaZip = @{
         Url    = 'https://github.com/skuza-oss/vodka/releases/download/v0.7.0/vodka-win64.zip'
         Sha256 = '5b13c9a6b0df6579185e0d856c015afacced2a65d93d4817838ba18f98880a19'
     }
     $files = @{
-        'vodka-fw.exe' = '0fb0207ad223ca45f8b8226c608754783ac2be16c023f09de5563d5fb2baf4c6'
+        'vodka-fw.exe' = 'f4b5c94c18105faf4575ea7f7a7e898479f20a45eef113304bf6264dcb93abbd'
         'settings.ini' = '3675a1a8dd877ad263ceae9b2409b637445bcc116367cb1c5211d2e38c6fa2b0'
     }
     $gameExe = 'game_scarlett_master.exe'
