@@ -74,6 +74,67 @@ Five changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pat
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.
 
+## Experimental: draw ahead (build 6)
+
+A pre-release, [`v0.7.0-fw6-experimental`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw6-experimental):
+build 5 plus **draw ahead**, on by default. `install.ps1` above still installs build 5. To try build 6, download
+`vodka-fw.exe` from that release and put it over the one in `Vodka-FW` (keep a copy of the old one to go back).
+The idea comes from chasm's [reflex2-framewarp-reshade](https://github.com/chasmlol/reflex2-framewarp-reshade).
+
+### How it works
+
+Frame Warp shifts the finished picture, just before it is shown, to where your newest camera input says the
+camera is by now. It may only shift a little (about 0.7 degrees on foot in third person at some 37 real frames
+a second), because a shift uncovers parts of the scene that were never drawn. In a fast turn the camera moves
+several degrees while a frame is made, so the warp makes up only a small part of the delay.
+
+Draw ahead works one step earlier:
+
+1. **Before the game draws a frame**, the build takes how fast you are turning (mouse counts over the last
+   8 to 40 ms, or the stick's position) and how long it will be until this frame is warped (measured, about
+   12 to 17 ms here), and turns the camera the frame is drawn with that far ahead, times 0.7.
+2. **Only the camera everything draws from is turned** (the game's shared camera, for the moment it is stored).
+   The camera the game itself keeps, which the next frame starts from, is left alone, so nothing drifts and the
+   character, the hair and the aim are all drawn from the same turned camera.
+3. **The turn is capped at what the warp can shift.** If the guess was wrong (you let go of the stick), the warp
+   can take the whole of it back, so the picture does not run past your input.
+4. **The warp then makes up only what is left** between the frame as drawn and your newest input. Drawn ahead
+   and warp add up, so the picture can lead the game's own camera by up to twice the warp's limit, and the
+   drawn-ahead half is a real render: it uncovers nothing and smears nothing.
+5. **The lead is built up and wound down gently.** It grows over about 50 ms and is taken back no faster than
+   the camera itself is still moving, so starting, stopping and reversing a turn do not show as a jump.
+
+### What it measured
+
+Measured on one PC (Ryzen 7 9800X3D, RTX 5070 Ti, 2560x1440, DLSS Quality + Ray Reconstruction + 4x frame
+generation, 36 to 41 real frames a second, third person), from the build's own per-frame log:
+
+| | turning frames | one-frame jumps over 0.4 degrees | backward steps |
+|---|---|---|---|
+| Stick, on foot | 942 | 17 (1.8%) | 0 |
+| Stick, in a car | 398 | 0 | 0 |
+| Mouse | 166 | 8 (4.8%) | 0 |
+
+The stick-on-foot row is from the build before the last one, which has the same stick code; the other rows are
+from the released file. The biggest draw-ahead turn was 0.84 degrees. On recordings the hair and the character
+stay attached through turns, and on the shooting range shots land on the reticle.
+
+**Not tested:** any other PC or graphics card, first person, frame rates far from 37, Linux. The real
+end-to-end delay was not measured (that needs a camera or NVIDIA LDAT), so "feels more direct" is all that
+can be said for it. If the camera feels jerky or floaty, go back to build 5.
+
+### Settings and source
+
+Settings, as environment variables: `LARP_FRAME_WARP_AHEAD` (0 to 2, 0.7 unless set, **0 turns draw ahead
+off**), `LARP_FRAME_WARP_AHEAD_REACH` (the cap, in warp limits, 0 to 4, 1 unless set; above 1 the picture can
+run past the input) and `LARP_FRAME_WARP_AHEAD_ORBIT` (how much of the orbit around the character the turned
+camera follows on foot, 0 to 1, 1 unless set).
+
+The whole series (the five changes above plus draw ahead) is
+`patches/vodka-v0.7.0-framewarp-draw-ahead-experimental.patch`, for tag `v0.7.0`. Draw ahead hooks the game at
+`title+0xF51CB0` (the store of the shared camera at `title+0xA02CF40`), so it only runs on the game build VODKA
+v0.7.0 knows; on any other nothing is drawn ahead.
+
 ## Licence
 
 VODKA is GPL-3.0-or-later, and so are this patch and the build made from it. See `LICENSE`.
