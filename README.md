@@ -74,9 +74,43 @@ Five changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pat
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.
 
+## Build 11: Frame Warp with truekeys (optional)
+
+The current release, [`v0.7.0-fw11`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw11):
+`vodka-fw.exe` for VODKA v0.7.0 and `whiskey-fw.exe` for [Whiskey](https://github.com/nerofrizzy/Whiskey)
+v0.1.1. It is build 10 plus one setting, **Frame Warp with truekeys (Experimental)** on the F10 Picture page
+(`frame_warp_truekeys = on` under `[picture]` in `settings.ini`). It is off unless you turn it on, and with it
+off nothing changes from build 10. `install.ps1` here still installs build 5; the setup in
+[vodka-reflex2-framewarp-public](https://github.com/tomk134/vodka-reflex2-framewarp-public) installs build 11
+for either one and asks about truekeys.
+
+[truekeys](https://github.com/FiveNine/truekeys) is a separate keyboard and mouse mod. With it the host's own
+mouse look is off (`Enabled = 0` in `bindings.ini`), so Frame Warp got no mouse counts and never warped for a
+mouse. With the setting on:
+
+- `crates/larp-hle/src/truekeys.rs` finds truekeys' message-only raw input window (class
+  `TruekeysRawMouseInput`) in this process and wraps its window procedure. Each `WM_INPUT` is read here too
+  (relative moves only, only while the game has the focus) and then passed on unchanged, so truekeys gets
+  everything it got before. A process has one raw mouse registration, which is why this reads at truekeys'
+  window and registers nothing of its own.
+- Once a frame, where the shared camera is stored (`apps/larp/src/hooks.rs`), the counts are marked as taken
+  with no scale given (`framewarp::mark_foreign_look`), so the mouse calibrators learn radians per count from
+  the camera's own turns. truekeys' sensitivity settings need no copying and may change while playing.
+- It says once in the log when the window is found, and warns once if it is not found after 1,800 frames or
+  if the host's own mouse look is on as well.
+
+**Tested:** unit tests and a simulation of the scale being learned and relearned; one session with truekeys
+v0.4.4 on Whiskey on one PC (RTX 5070 Ti): truekeys' log and this build's log clean, the warp was created
+after the first mouse turns, and of 677 turning frames with a lead 583 had it in the turn direction.
+**Not tested:** the VODKA build started with truekeys, other truekeys versions, other PCs, Linux.
+
+Source: `patches/vodka-v0.7.0-framewarp-truekeys.patch` (nine commits, for VODKA tag `v0.7.0`) and
+`patches/whiskey-v0.1.1-framewarp-truekeys.patch` (four commits, for Whiskey's v0.1.1 `whiskey-source.zip`);
+the release also carries the whole patched Whiskey source as `whiskey-0.1.1-fw11-source.zip`.
+
 ## Build 10: steady slow pans, VODKA and Whiskey
 
-The current release, [`v0.7.0-fw10`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw10):
+The release before it, [`v0.7.0-fw10`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw10):
 `vodka-fw.exe` for VODKA v0.7.0 and `whiskey-fw.exe` for [Whiskey](https://github.com/nerofrizzy/Whiskey)
 v0.1.1, built from the same changes. `install.ps1` here still installs build 5; the setup in
 [vodka-reflex2-framewarp-public](https://github.com/tomk134/vodka-reflex2-framewarp-public) installs build 10
