@@ -74,6 +74,29 @@ Five changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pat
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.
 
+## VODKA v0.7.2 (build 12 moved)
+
+`patches/vodka-v0.7.2-framewarp.patch`: build 12 moved to VODKA tag `v0.7.2`, as one diff (`git apply`). Nothing
+new in Frame Warp itself; only what v0.7.2 changed around it:
+
+- `crates/larp-gpu/src/barriers.rs`: v0.7.2 queues a list's barriers and records them together
+  (`LARP_COALESCE_LIST_BARRIERS`). The water outline fix ([skuza-oss/vodka#1596](https://github.com/skuza-oss/vodka/pull/1596),
+  still not in VODKA) has to put its zeroing copy between the two halves of a barrier, so a call that has one
+  flushes the queued barriers first and is recorded directly, as before. Its check reads `copies.get(at)`, since
+  two v0.7.2 tests push a texture with no host copy.
+- `crates/larp-gpu/src/dlssfg.rs`: this patch's distortion field path, plus v0.7.2's retirement of the Neural
+  Rendering output (`shown.rest()`).
+- `apps/larp/src/hooks.rs`: the shared camera hook next to v0.7.2's mip limits comment.
+- Launcher: v0.7.2 moved `getFieldDimState` from `main.ts` to `render.ts`; `frame_warp_ahead` is added there.
+
+Built with `scripts/build-release.ps1`'s settings for `vodka.exe` (fat LTO, one codegen unit,
+`-C target-cpu=x86-64-v3`), build id `58cf71c1f247-fw-v0.7.2-20261214162014`. The unit tests of `larp-gpu`,
+`larp-hle`, `larp-game` and `larp` pass, except `shader_output::incomplete_promoted_replacement_falls_back_to_translation`,
+which fails the same way on unpatched `v0.7.2`. Played on one PC (Windows 11, truekeys v0.4.4 installed) and reported
+running without problems; which Frame Warp settings were on there was not recorded. Not a release: the exe still needs building and attaching here, and the setup in
+[vodka-reflex2-framewarp-public](https://github.com/tomk134/vodka-reflex2-framewarp-public) still installs build 12
+on v0.7.1.
+
 ## Build 16: Whiskey v0.1.2
 
 The current release, [`v0.7.1-fw16`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.1-fw16):
