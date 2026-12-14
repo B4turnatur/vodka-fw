@@ -74,9 +74,26 @@ Five changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pat
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.
 
+## Build 12: VODKA v0.7.1
+
+The current release, [`v0.7.1-fw12`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.1-fw12):
+`vodka-fw.exe` for VODKA v0.7.1. It is build 11 (below) moved to the v0.7.1 source, plus the fix from
+[skuza-oss/vodka#1596](https://github.com/skuza-oss/vodka/pull/1596) for coloured outlines at water.
+**It builds clean and its unit tests pass, but it has not been played yet.** The setup in
+[vodka-reflex2-framewarp-public](https://github.com/tomk134/vodka-reflex2-framewarp-public) installs it on
+VODKA v0.7.1.
+
+VODKA v0.7.1 ships its own opt-in adaptation of build 4 of this patch (its `docs/frame-warp.md`). Build 12 keeps
+this patch's Frame Warp whole in its place: draw ahead, steady pans, the truekeys option, 6x frame generation
+and the F10 settings, with build 11's defaults.
+
+Source: `patches/vodka-v0.7.1-framewarp.patch`, the whole change as one diff for VODKA tag `v0.7.1`
+(`git apply`). Whiskey is unchanged and stays on build 11. The one-command setup at the top of this page still
+installs VODKA v0.7.0 with build 5.
+
 ## Build 11: Frame Warp with truekeys (optional)
 
-The current release, [`v0.7.0-fw11`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw11):
+The release before it, [`v0.7.0-fw11`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.0-fw11):
 `vodka-fw.exe` for VODKA v0.7.0 and `whiskey-fw.exe` for [Whiskey](https://github.com/nerofrizzy/Whiskey)
 v0.1.1. It is build 10 plus one setting, **Frame Warp with truekeys (Experimental)** on the F10 Picture page
 (`frame_warp_truekeys = on` under `[picture]` in `settings.ini`). It is off unless you turn it on, and with it
