@@ -74,9 +74,21 @@ Five changes to `crates/larp-gpu`, all in `patches/vodka-v0.7.0-framewarp-fg.pat
 Build it yourself: check out VODKA `v0.7.0`, `git am` the patch, then build as VODKA's
 `scripts/build-release.ps1` does.
 
+## Build 16: Whiskey v0.1.2
+
+The current release, [`v0.7.1-fw16`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.1-fw16):
+`whiskey-fw.exe` build 16 for [Whiskey](https://github.com/nerofrizzy/Whiskey) v0.1.2, with `vodka-fw.exe`
+build 12 for VODKA v0.7.1 unchanged. Build 16 is build 11 moved to the Whiskey v0.1.2 source (which is on the
+VODKA v0.7.1 foundation), plus an opt-in, experimental rain fix (`LARP_RAIN_FIX=1` with `LARP_WEATHER_FIX=1`,
+the rain part of [skuza-oss/vodka#1652](https://github.com/skuza-oss/vodka/pull/1652); it does not bring
+falling drops yet). **Build 16 builds clean and starts, but it has not been played through yet.**
+
+Source: `patches/whiskey-v0.1.2-fw16.patch` (one diff for the Whiskey v0.1.2 source); the release also carries
+the patched source as `whiskey-0.1.2-fw16-source.zip`.
+
 ## Build 12: VODKA v0.7.1
 
-The current release, [`v0.7.1-fw12`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.1-fw12):
+The release before it, [`v0.7.1-fw12`](https://github.com/tomk134/vodka-fw/releases/tag/v0.7.1-fw12):
 `vodka-fw.exe` for VODKA v0.7.1. It is build 11 (below) moved to the v0.7.1 source, plus the fix from
 [skuza-oss/vodka#1596](https://github.com/skuza-oss/vodka/pull/1596) for coloured outlines at water.
 **It builds clean and its unit tests pass, but it has not been played yet.** The setup in
